@@ -199,149 +199,71 @@ namespace CarreraGalgos
 }
 
 /*
-ANÁLISIS
+Análisis
 
-1) APLICACIÓN DEL PATRÓN PROTOTYPE E INDEPENDENCIA DEL ESTADO DE CADA CLON
+1) Prototype y estado de cada clon
 
-- Se siguió la estructura del ejemplo de cátedra:
-    AutoPrototype  -> GalgoPrototype          (clase abstracta con los campos protected,
-                                               las propiedades y el método abstracto Clonar())
-    FiatPrototype  -> GalgoCarreraPrototype   (implementa Clonar() con
-                                               (GalgoCarreraPrototype)this.MemberwiseClone())
-    Cliente        -> Program                 (el cliente del patrón es Program, como en el
-                                               ejemplo de la cátedra)
-- CatalogoGalgos funciona como registro de prototipos: tiene los 20 galgos del enunciado
-  ya cargados. Program.PrepararParticipantes() mezcla el catálogo, toma los primeros 10
-  y llama a Clonar() sobre cada uno: un clon por galgo, sin repetidos.
-- Diferencia con el ejemplo: en el ejemplo el prototipo está vacío y
-  al clon se le cargan modelo y color después de clonar. Acá el clon debe CONSERVAR nombre,
-  peso y ranking, así que los prototipos vienen cargados y el clon no se modifica después,
-  salvo su estado de carrera. También se agregaron getters, que el ejemplo no tiene.
-- MemberwiseClone hace una copia superficial: crea un objeto nuevo y copia campo por campo.
-  Alcanza porque todos los campos son tipos por valor (int, double, TimeSpan, ThreadPriority)
-  o string, que es inmutable. Por eso cada clon tiene su propia copia de _metrosRecorridos,
-  _tiempo, _prioridad y _posicionLlegada: cuando un galgo avanza, cambia solo su objeto,
-  no el prototipo ni los otros clones.
-- Con una clonación profunda el resultado sería el mismo: todos los campos son tipos valor o
-  string (inmutable), así que no hay objetos compartidos que copiar. Solo cambiaría si el
-  galgo tuviera un objeto modificable, como una List.
-- El clon arranca con 0 metros porque los prototipos del catálogo nunca corren: su estado
-  de carrera queda siempre en cero y eso es lo que se copia.
-- Si hubiera un campo por referencia (por ejemplo una List<int> con los parciales, o el
-  propio Thread), la copia superficial copiaría solo la referencia: prototipo y clones
-  apuntarían al MISMO objeto y un galgo modificaría los datos de otro. En ese caso habría
-  que hacer copia profunda (crear una lista nueva dentro de Clonar()).
-- Por eso el Thread no está dentro del prototipo: se crea en Program después de clonar,
-  uno por clon. Además un Thread no se puede clonar ni volver a iniciar.
+Seguí la misma estructura que el ejemplo de la cátedra. GalgoPrototype cumple el rol de
+AutoPrototype: es la clase abstracta con los campos, las propiedades y el método Clonar().
+GalgoCarreraPrototype cumple el rol de FiatPrototype e implementa Clonar() con
+MemberwiseClone(). Program es el cliente, igual que en el ejemplo.
 
-2) COORDINACIÓN DE LA LARGADA, DEL PROGRESO EN CONSOLA Y DE LAS LLEGADAS
+La diferencia es que en el ejemplo el prototipo está vacío y los datos se cargan después
+de clonar. Acá la consigna pide que el clon conserve nombre, peso y ranking, así que los
+20 prototipos de CatalogoGalgos ya vienen cargados. PrepararParticipantes() mezcla el
+catálogo, toma 10 y clona cada uno, así no se repite ninguno.
 
-- Largada: se usa un ManualResetEventSlim (_senalLargada) que empieza cerrado. Largar()
-  hace Start() de los 10 hilos; cada uno ejecuta CorrerGalgo y queda bloqueado en Wait().
-  Después se inicia un Stopwatch común y se hace Set(): la señal se abre y libera a los
-  10 a la vez. Todos los tiempos se miden con ese mismo cronómetro.
-- Carrera: todos los galgos usan la misma regla: en cada paso suman
-  entre 10 y 30 metros al azar y duermen 100 ms. El peso y el ranking no influyen, para
-  que la única diferencia entre hilos sea la prioridad. Cada hilo tiene su propio Random
-  con semilla distinta. El contador de metros nunca pasa de 2000 (Math.Min).
-- Llegada: al llegar a 2000 m el galgo guarda _cronometro.Elapsed como su tiempo y toma su
-  número con Interlocked.Increment sobre un contador compartido. Es atómico: si dos galgos
-  llegan al mismo tiempo, uno recibe 3 y el otro 4, nunca los dos el mismo número.
-  Por eso en la tabla puede haber dos galgos con el mismo tiempo y distinto puesto:
-  terminaron en el mismo paso de 100 ms y el orden lo da quién ejecutó primero
-  Interlocked.Increment.
-- Consola: los hilos de los galgos NO escriben en pantalla (si lo hicieran, se mezclarían
-  las posiciones del cursor). Solo actualizan su estado. El hilo principal
-  redibuja las 10 líneas cada 100 ms con SetCursorPosition, sobrescribiendo sin Clear() para
-  que no parpadee. Cuando un galgo tiene posición de llegada, se muestra al final de su barra
-  y queda visible mientras los demás siguen.
-- Fin: cuando el contador llega a 10 se hace Join() de todos los hilos (asegura que todos
-  terminaron y guardaron tiempo y posición) y un último redibujado. Recién ahí se muestra
-  la pausa "Ver resultados (S) / Finalizar simulación (F)".
+MemberwiseClone() hace una copia superficial. Alcanza porque todos los campos son tipos
+valor o string, que no se puede modificar. Cada clon tiene sus propios metros, tiempo,
+prioridad y posición, y cuando avanza no cambia el prototipo ni a los otros galgos. Con una
+copia profunda el resultado sería el mismo. Solo haría falta si el galgo tuviera, por
+ejemplo, una List, porque ahí el prototipo y el clon compartirían la misma lista.
 
-3) COMPARACIÓN RANKING INICIAL / PRIORIDAD SORTEADA / POSICIÓN DE LLEGADA
-   (resultados reales de 5 ejecuciones, copiados de la tabla final)
+Los clones arrancan en 0 metros porque los prototipos nunca corren. El Thread no está
+dentro del galgo: lo crea Program después de clonar, uno por clon. Si estuviera adentro se
+compartiría entre todos, y además un hilo no se puede volver a iniciar.
 
-   Corrida 1                                  Corrida 2
-   Lleg. | Galgo      | Rank | Prioridad      Lleg. | Galgo      | Rank | Prioridad
-     1   | Brisa      |    8 | Lowest           1   | Rayo       |   10 | Highest
-     2   | Huracán    |    5 | Normal           2   | Vértigo    |   12 | Highest
-     3   | Meteoro    |   20 | Lowest           3   | Huracán    |    5 | BelowNormal
-     4   | Relámpago  |    1 | Normal           4   | Tormenta   |   14 | Highest
-     5   | Fénix      |   15 | AboveNormal      5   | Vendaval   |    3 | BelowNormal
-     6   | Rayo       |   10 | BelowNormal      6   | Duna       |   19 | Lowest
-     7   | Vendaval   |    3 | AboveNormal      7   | Centella   |    2 | AboveNormal
-     8   | Niebla     |   16 | Highest          8   | Zafiro     |   17 | Normal
-     9   | Flecha     |    4 | AboveNormal      9   | Niebla     |   16 | Lowest
-    10   | Aurora     |   11 | BelowNormal     10   | Sombra     |    6 | Lowest
+2) Largada, consola y llegadas
 
-   Corrida 3                                  Corrida 4
-   Lleg. | Galgo      | Rank | Prioridad      Lleg. | Galgo      | Rank | Prioridad
-     1   | Relámpago  |    1 | Normal           1   | Sombra     |    6 | Normal
-     2   | Cometa     |    9 | Normal           2   | Fénix      |   15 | BelowNormal
-     3   | Eclipse    |   13 | Highest          3   | Trueno     |    7 | Highest
-     4   | Tormenta   |   14 | Lowest           4   | Centella   |    2 | Lowest
-     5   | Sombra     |    6 | Lowest           5   | Vértigo    |   12 | BelowNormal
-     6   | Brisa      |    8 | AboveNormal      6   | Zafiro     |   17 | Highest
-     7   | Huracán    |    5 | Normal           7   | Rayo       |   10 | Highest
-     8   | Centella   |    2 | Highest          8   | Aurora     |   11 | Lowest
-     9   | Zafiro     |   17 | AboveNormal      9   | Ícaro      |   18 | Normal
-    10   | Fénix      |   15 | Lowest          10   | Relámpago  |    1 | BelowNormal
+Largar() arranca los 10 hilos y cada uno queda esperando en _senalLargada.Wait(), un
+ManualResetEventSlim que empieza cerrado. Después arranco el Stopwatch y hago Set(), así
+salen todos juntos y el tiempo se mide desde el mismo momento.
 
-   Corrida 5
-   Lleg. | Galgo      | Rank | Prioridad
-     1   | Vendaval   |    3 | Lowest
-     2   | Fénix      |   15 | Normal
-     3   | Relámpago  |    1 | AboveNormal
-     4   | Rayo       |   10 | BelowNormal
-     5   | Ícaro      |   18 | Highest
-     6   | Sombra     |    6 | Highest
-     7   | Trueno     |    7 | Normal
-     8   | Huracán    |    5 | BelowNormal
-     9   | Zafiro     |   17 | BelowNormal
-    10   | Meteoro    |   20 | Highest
+Todos avanzan con la misma regla: cada 100 ms suman entre 10 y 30 metros al azar, con un
+Random propio por hilo. El peso y el ranking no influyen, para que la única diferencia
+entre los hilos sea la prioridad.
 
-   Resumen de las 5 corridas (50 participaciones)
-   Prioridad      | Cantidad de galgos | Posición de llegada promedio
-   Highest        | 12                 | 5,25
-   AboveNormal    | 7                  | 6,57
-   Normal         | 10                 | 4,30
-   BelowNormal    | 10                 | 6,20
-   Lowest         | 11                 | 5,55
+Los hilos no escriben en la consola, solo actualizan sus datos. El que dibuja es el hilo
+principal, que cada 100 ms reescribe las 10 líneas con SetCursorPosition. Cuando un galgo
+llega, guarda su tiempo y toma su puesto con Interlocked.Increment, para que dos galgos que
+llegan juntos no queden con el mismo número. Por eso puede haber dos tiempos iguales con
+distinto puesto: llegaron en el mismo paso de 100 ms. Cuando llegan todos hago Join() de
+los hilos y recién ahí aparece la pausa S/F.
 
-   Ranking inicial vs. llegada: como el ranking y el peso no afectan la velocidad, no se
-   espera relación entre el ranking y la posición de llegada.
-   Observado: los galgos del ranking 1 a 10 llegaron en promedio en el puesto 4,93 y los
-   del 11 al 20 en el 6,23, y los 5 ganadores estaban entre los 10 primeros del ranking.
-   Pero Relámpago (ranking 1) ganó una corrida y salió último en otra. Como el ranking no
-   interviene en el avance, la diferencia se explica por el azar.
+3) Ranking, prioridad y llegada en 5 corridas
 
-4) ¿LOS DE MAYOR PRIORIDAD TENDIERON A LLEGAR ANTES? LÍMITES DE LA OBSERVACIÓN
+Corrida 1: ganó Brisa (ranking 8, Lowest). El único Highest, Niebla, llegó 8º.
+Corrida 2: ganó Rayo (ranking 10, Highest), y los otros dos Highest llegaron 2º y 4º.
+Corrida 3: ganó Relámpago (ranking 1, Normal). Los Highest llegaron 3º y 8º.
+Corrida 4: ganó Sombra (ranking 6, Normal). Relámpago, ranking 1, llegó último.
+Corrida 5: ganó Vendaval (ranking 3, Lowest). Uno de los Highest llegó último.
 
-   Observado en las 5 corridas: no hubo una tendencia clara. El mejor promedio de llegada
-   fue el de Normal (4,30), seguido por Highest (5,25) y Lowest (5,55), y el peor fue el
-   de AboveNormal (6,57). Dos corridas las ganó un Lowest, dos un Normal y una sola un
-   Highest.
+Posición promedio por prioridad: Normal 4,30 (10 galgos), Highest 5,25 (12),
+Lowest 5,55 (11), BelowNormal 6,20 (10) y AboveNormal 6,57 (7).
 
-   Límites para interpretar el efecto de Thread.Priority:
-   - La prioridad es solo una sugerencia al planificador (scheduler) del sistema operativo.
-     Decide qué hilo usa la CPU cuando hay varios listos para ejecutarse y compiten por ella.
-     No garantiza un orden de llegada ni que un hilo corra más rápido.
-   - En esta simulación los hilos pasan casi todo el tiempo dormidos en Thread.Sleep(100)
-     y trabajan apenas microsegundos por paso. Con una PC de varios núcleos hay CPU de sobra
-     para los 10, así que casi nunca compiten y la prioridad casi no tiene ocasión de actuar.
-   - Lo que define al ganador es la suma de los metros aleatorios (10 a 30 por paso): ese
-     azar pesa mucho más que cualquier diferencia de planificación.
-   - Windows aplica un aumento dinámico de prioridad (priority boost), por ejemplo a un hilo
-     que se despierta de una espera, lo que achica la diferencia entre niveles.
-   - Como la prioridad se sortea con repetición, varios galgos pueden tener el mismo nivel:
-     entre ellos la prioridad no puede explicar ninguna diferencia, y puede haber corridas
-     sin ningún Highest o sin ningún Lowest.
-   - Otros procesos de la PC (antivirus, navegador, el propio Visual Studio) generan ruido
-     y cambian los resultados de una ejecución a otra.
-   - 5 corridas de 10 galgos es una muestra muy chica: cualquier tendencia que aparezca
-     puede ser casualidad y no alcanza para sacar una conclusión general.
-   Conclusión: si los de mayor prioridad llegaron antes, no se puede afirmar que fue por la
-   prioridad. El efecto de Thread.Priority solo se notaría con hilos que usan la CPU todo
-   el tiempo y con más hilos que núcleos disponibles.
+Los de ranking 1 a 10 llegaron en promedio en el puesto 4,93 y los de 11 a 20 en el 6,23,
+y los 5 ganadores eran del top 10. Pero como el ranking no interviene en el avance, lo tomo
+como casualidad: Relámpago ganó una corrida y salió último en otra.
+
+4) ¿Llegaron antes los de mayor prioridad?
+
+No. Dos corridas las ganó un Lowest, dos un Normal y solo una un Highest, y el mejor
+promedio fue el de Normal. No se ve que la prioridad haya influido, por varias razones:
+- Thread.Priority es solo una sugerencia para el sistema operativo. Decide quién usa la
+  CPU cuando hay competencia, pero no garantiza que un hilo termine antes.
+- Los hilos pasan casi todo el tiempo dormidos en el Sleep(100) y la PC tiene varios
+  núcleos, así que casi nunca compiten.
+- El azar de los metros pesa mucho más que la prioridad.
+- Varios galgos pueden tener la misma prioridad, y 5 corridas es una muestra chica.
+La prioridad se notaría con hilos que usen la CPU todo el tiempo y más hilos que núcleos.
 */
