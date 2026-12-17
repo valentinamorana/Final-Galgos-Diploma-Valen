@@ -40,10 +40,9 @@ namespace CarreraGalgos
             }
 
             string opcion = "";
-            while (opcion != "R" && opcion != "F")
+            while (opcion != "S" && opcion != "F")
             {
-                Console.WriteLine("Ver resultados (R)");
-                Console.Write("Finalizar simulación (F): ");
+                Console.Write("Seleccione una opción: Ver resultados (S) / Finalizar simulación (F): ");
                 opcion = Console.ReadLine().Trim().ToUpper();
             }
 
