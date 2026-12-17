@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading;
 
 namespace CarreraGalgos
@@ -14,28 +12,15 @@ namespace CarreraGalgos
         const int DistanciaMetros = 2000;
         const int CantidadGalgos = 10;
 
-        static CatalogoGalgos _catalogo = new CatalogoGalgos();
-        static Random _random = new Random();
-        static List<GalgoPrototype> _participantes = new List<GalgoPrototype>();
-        static List<Thread> _hilos = new List<Thread>();
-
-        static ManualResetEventSlim _senalLargada = new ManualResetEventSlim(false);
+        static ManualResetEvent _senalLargada = new ManualResetEvent(false);
         static Stopwatch _cronometro = new Stopwatch();
         static int _contadorLlegadas = 0;
-
-        static bool TodosLlegaron
-        {
-            get { return _contadorLlegadas == CantidadGalgos; }
-        }
+        static Random _random = new Random();
 
         static void Main(string[] args)
         {
-            Console.OutputEncoding = Encoding.UTF8;
-
-            // Para que los decimales salgan con coma
-            CultureInfo.CurrentCulture = new CultureInfo("es-AR", false);
-
-            PrepararParticipantes();
+            List<GalgoPrototype> galgos = ClonarGalgos(new CatalogoGalgos());
+            SortearPrioridades(galgos);
 
             Console.Clear();
             Console.CursorVisible = false;
@@ -43,19 +28,9 @@ namespace CarreraGalgos
             Console.WriteLine();
             int filaInicial = Console.CursorTop;
 
-            Largar();
+            Largar(galgos, filaInicial);
 
-            // Solo el hilo principal escribe en la consola: redibuja las barras cada 100 ms
-            while (!TodosLlegaron)
-            {
-                DibujarCarrera(filaInicial);
-                Thread.Sleep(100);
-            }
-
-            EsperarFin();
-            DibujarCarrera(filaInicial);
-
-            Console.SetCursorPosition(0, filaInicial + _participantes.Count + 1);
+            Console.SetCursorPosition(0, filaInicial + galgos.Count + 1);
             Console.CursorVisible = true;
 
             // Descarta las teclas apretadas durante la carrera
@@ -65,9 +40,10 @@ namespace CarreraGalgos
             }
 
             string opcion = "";
-            while (opcion != "S" && opcion != "F")
+            while (opcion != "R" && opcion != "F")
             {
-                Console.Write("Ver resultados (S) / Finalizar simulación (F): ");
+                Console.WriteLine("Ver resultados (R)");
+                Console.Write("Finalizar simulación (F): ");
                 opcion = Console.ReadLine().Trim().ToUpper();
             }
 
@@ -76,15 +52,28 @@ namespace CarreraGalgos
                 return;
             }
 
-            MostrarResultados(ObtenerResultados());
+            MostrarResultados(galgos);
 
             Console.WriteLine();
             Console.Write("Presione Enter para salir...");
             Console.ReadLine();
         }
 
-        // Clona 10 galgos distintos, crea un hilo por clon y le sortea una prioridad
-        static void PrepararParticipantes()
+        // Mezcla el catálogo, toma 10 y clona cada uno, así no se repiten
+        static List<GalgoPrototype> ClonarGalgos(CatalogoGalgos catalogo)
+        {
+            List<GalgoPrototype> elegidos = catalogo.Prototipos.OrderBy(g => _random.Next()).Take(CantidadGalgos).ToList();
+            List<GalgoPrototype> galgos = new List<GalgoPrototype>();
+
+            foreach (GalgoPrototype prototipo in elegidos)
+            {
+                galgos.Add(prototipo.Clonar());
+            }
+
+            return galgos;
+        }
+
+        static void SortearPrioridades(List<GalgoPrototype> galgos)
         {
             ThreadPriority[] prioridades =
             {
@@ -95,41 +84,55 @@ namespace CarreraGalgos
                 ThreadPriority.Highest
             };
 
-            // Se mezcla el catálogo y se toman los primeros 10, así no se repiten
-            List<GalgoPrototype> elegidos = _catalogo.Prototipos.OrderBy(g => _random.Next()).Take(CantidadGalgos).ToList();
-
-            foreach (GalgoPrototype prototipo in elegidos)
+            foreach (GalgoPrototype galgo in galgos)
             {
-                GalgoPrototype galgo = prototipo.Clonar();
-
-                // Cada hilo tiene su propio Random para que no avancen todos igual
-                Random randomHilo = new Random(_random.Next());
-                Thread hilo = new Thread(() => CorrerGalgo(galgo, randomHilo));
-
                 galgo.Prioridad = prioridades[_random.Next(prioridades.Length)];
-                hilo.Priority = galgo.Prioridad;
-
-                _participantes.Add(galgo);
-                _hilos.Add(hilo);
             }
         }
 
-        // Arranca los hilos, que quedan esperando la señal, y después da la largada
-        static void Largar()
+        /// Crea un hilo por galgo, los arranca y da la largada.
+        /// Mientras corren, el hilo principal es el único que escribe en la consola
+        /// y redibuja las barras cada 100 ms hasta que llegan todos.
+        static void Largar(List<GalgoPrototype> galgos, int filaInicial)
         {
-            foreach (Thread hilo in _hilos)
+            List<Thread> hilos = new List<Thread>();
+
+            foreach (GalgoPrototype galgo in galgos)
+            {
+                // Cada hilo tiene su propio Random para que no avancen todos igual
+                Random randomHilo = new Random(_random.Next());
+                Thread hilo = new Thread(() => CorrerGalgo(galgo, randomHilo));
+                hilo.Priority = galgo.Prioridad;
+                hilos.Add(hilo);
+            }
+
+            // Los hilos arrancan y quedan esperando la señal
+            foreach (Thread hilo in hilos)
             {
                 hilo.Start();
             }
 
             _cronometro.Start();
             _senalLargada.Set();
+
+            while (_contadorLlegadas < CantidadGalgos)
+            {
+                DibujarCarrera(galgos, filaInicial);
+                Thread.Sleep(100);
+            }
+
+            foreach (Thread hilo in hilos)
+            {
+                hilo.Join();
+            }
+
+            DibujarCarrera(galgos, filaInicial);
         }
 
         // Lo que hace cada hilo: espera la largada, corre hasta la meta y registra su llegada
         static void CorrerGalgo(GalgoPrototype galgo, Random random)
         {
-            _senalLargada.Wait();
+            _senalLargada.WaitOne();
 
             while (galgo.MetrosRecorridos < DistanciaMetros)
             {
@@ -143,25 +146,12 @@ namespace CarreraGalgos
             galgo.PosicionLlegada = Interlocked.Increment(ref _contadorLlegadas);
         }
 
-        static void EsperarFin()
-        {
-            foreach (Thread hilo in _hilos)
-            {
-                hilo.Join();
-            }
-        }
-
-        static List<GalgoPrototype> ObtenerResultados()
-        {
-            return _participantes.OrderBy(g => g.PosicionLlegada).ToList();
-        }
-
         // Dibuja una línea por galgo: los metros mientras corre y el puesto cuando llega
-        static void DibujarCarrera(int filaInicial)
+        static void DibujarCarrera(List<GalgoPrototype> galgos, int filaInicial)
         {
-            for (int i = 0; i < _participantes.Count; i++)
+            for (int i = 0; i < galgos.Count; i++)
             {
-                GalgoPrototype galgo = _participantes[i];
+                GalgoPrototype galgo = galgos[i];
                 int puesto = galgo.PosicionLlegada;
                 int metros = galgo.MetrosRecorridos;
                 int lleno = metros * 20 / DistanciaMetros;
@@ -179,13 +169,13 @@ namespace CarreraGalgos
             }
         }
 
-        static void MostrarResultados(List<GalgoPrototype> resultados)
+        static void MostrarResultados(List<GalgoPrototype> galgos)
         {
             Console.WriteLine();
             Console.WriteLine("RESULTADOS (ordenados por posición de llegada)");
             Console.WriteLine("----------------------------------------------");
 
-            foreach (GalgoPrototype galgo in resultados)
+            foreach (GalgoPrototype galgo in galgos.OrderBy(g => g.PosicionLlegada))
             {
                 double segundos = galgo.Tiempo.TotalSeconds;
                 double velocidad = DistanciaMetros / segundos;
@@ -210,7 +200,7 @@ MemberwiseClone(). Program es el cliente, igual que en el ejemplo.
 
 La diferencia es que en el ejemplo el prototipo está vacío y los datos se cargan después
 de clonar. Acá la consigna pide que el clon conserve nombre, peso y ranking, así que los
-20 prototipos de CatalogoGalgos ya vienen cargados. PrepararParticipantes() mezcla el
+20 prototipos de CatalogoGalgos ya vienen cargados. ClonarGalgos() mezcla el
 catálogo, toma 10 y clona cada uno, así no se repite ninguno.
 
 MemberwiseClone() hace una copia superficial. Alcanza porque todos los campos son tipos
@@ -225,8 +215,8 @@ compartiría entre todos, y además un hilo no se puede volver a iniciar.
 
 2) Largada, consola y llegadas
 
-Largar() arranca los 10 hilos y cada uno queda esperando en _senalLargada.Wait(), un
-ManualResetEventSlim que empieza cerrado. Después arranco el Stopwatch y hago Set(), así
+Largar() arranca los 10 hilos y cada uno queda esperando en _senalLargada.WaitOne(), un
+ManualResetEvent que empieza cerrado. Después arranco el Stopwatch y hago Set(), así
 salen todos juntos y el tiempo se mide desde el mismo momento.
 
 Todos avanzan con la misma regla: cada 100 ms suman entre 10 y 30 metros al azar, con un
