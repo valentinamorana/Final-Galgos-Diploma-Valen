@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace CarreraGalgos
+namespace MoranaValentinaFinalDiploma
 {
     // Prototipo abstracto: tiene los datos del galgo y su estado durante la carrera
     public abstract class GalgoPrototype

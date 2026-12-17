@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace CarreraGalgos
+namespace MoranaValentinaFinalDiploma
 {
     // Catálogo con los 20 galgos del enunciado, que se usan como prototipos para clonar
     public class CatalogoGalgos

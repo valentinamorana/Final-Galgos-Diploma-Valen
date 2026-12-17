@@ -6,8 +6,8 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{8D4403C7-12FF-40F8-8109-19797A5AF5E1}</ProjectGuid>
     <OutputType>Exe</OutputType>
-    <RootNamespace>CarreraGalgos</RootNamespace>
-    <AssemblyName>CarreraGalgos</AssemblyName>
+    <RootNamespace>MoranaValentinaFinalDiploma</RootNamespace>
+    <AssemblyName>MoranaValentinaFinalDiploma</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <LangVersion>7.3</LangVersion>
     <FileAlignment>512</FileAlignment>
@@ -45,7 +45,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="ClassDiagram.cd" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

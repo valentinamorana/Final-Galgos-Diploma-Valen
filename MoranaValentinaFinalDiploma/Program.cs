@@ -1,10 +1,11 @@
+// Valentina Morana - Final Trabajo de Diploma (Prof. Leonel Jiménez Gamboa)
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 
-namespace CarreraGalgos
+namespace MoranaValentinaFinalDiploma
 {
     // Cliente del patrón: clona los galgos, crea un hilo por cada uno y maneja la carrera
     class Program

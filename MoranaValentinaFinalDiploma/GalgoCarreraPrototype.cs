@@ -1,6 +1,6 @@
 using System;
 
-namespace CarreraGalgos
+namespace MoranaValentinaFinalDiploma
 {
     // Prototipo concreto
     public class GalgoCarreraPrototype : GalgoPrototype
