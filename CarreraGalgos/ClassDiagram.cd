@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="CarreraGalgos.GalgoPrototype">
+    <Position X="0.75" Y="0.75" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AFAAABEAAABAAAAAAAAxgBAAAAAAAAAAAAIAARIAAIg=</HashCode>
+      <FileName>GalgoPrototype.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CarreraGalgos.GalgoCarreraPrototype">
+    <Position X="0.75" Y="6.25" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAg=</HashCode>
+      <FileName>GalgoCarreraPrototype.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CarreraGalgos.CatalogoGalgos">
+    <Position X="9.25" Y="0.75" Width="2.25" />
+    <TypeIdentifier>
+      <HashCode>AAAgAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>CatalogoGalgos.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CarreraGalgos.Program">
+    <Position X="5.25" Y="0.75" Width="2.5" />
+    <TypeIdentifier>
+      <HashCode>gBCgAACAAABAABAAAAIAAgAAAAAAAAAAAAAABAAAAAE=</HashCode>
+      <FileName>Program.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
