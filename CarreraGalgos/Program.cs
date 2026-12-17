@@ -13,7 +13,7 @@ namespace CarreraGalgos
             Console.OutputEncoding = Encoding.UTF8;
 
             // Para que los decimales salgan con coma
-            CultureInfo.CurrentCulture = new CultureInfo("es-AR");
+            CultureInfo.CurrentCulture = new CultureInfo("es-AR", false);
 
             CatalogoGalgos catalogo = new CatalogoGalgos();
             Carrera carrera = new Carrera(catalogo);
