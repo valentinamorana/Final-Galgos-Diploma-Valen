@@ -4,16 +4,17 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{1EC3167E-6880-4B53-83B9-B386DE183A0C}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <RootNamespace>CarreraGalgos.Core</RootNamespace>
-    <AssemblyName>CarreraGalgos.Core</AssemblyName>
+    <ProjectGuid>{8D4403C7-12FF-40F8-8109-19797A5AF5E1}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>CarreraGalgos</RootNamespace>
+    <AssemblyName>CarreraGalgos</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <LangVersion>7.3</LangVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
     <Optimize>false</Optimize>
@@ -23,6 +24,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
@@ -39,6 +41,11 @@
     <Compile Include="GalgoCarreraPrototype.cs" />
     <Compile Include="CatalogoGalgos.cs" />
     <Compile Include="Carrera.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="AnalisisFinal.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -1,23 +1,12 @@
 using System.Collections.Generic;
 
-namespace CarreraGalgos.Core
+namespace CarreraGalgos
 {
-    /// <summary>
-    /// Registro de prototipos: contiene los 20 galgos del enunciado ya cargados.
-    /// Los prototipos nunca corren; solo se usan para clonar participantes.
-    /// </summary>
-    /// <remarks>
-    /// Diferencia con el ejemplo de cátedra: allí el prototipo está vacío y se completa
-    /// después de clonar. Acá la consigna pide que el clon conserve nombre, peso y ranking,
-    /// así que los prototipos vienen cargados y el clon no se modifica (salvo su estado de carrera).
-    /// </remarks>
+    // Catálogo con los 20 galgos del enunciado, que se usan como prototipos para clonar
     public class CatalogoGalgos
     {
-        private readonly List<GalgoPrototype> _prototipos;
+        private List<GalgoPrototype> _prototipos;
 
-        /// <summary>
-        /// Carga los 20 prototipos del catálogo.
-        /// </summary>
         public CatalogoGalgos()
         {
             _prototipos = new List<GalgoPrototype>
@@ -45,10 +34,7 @@ namespace CarreraGalgos.Core
             };
         }
 
-        /// <summary>
-        /// Lista de prototipos del catálogo (solo lectura).
-        /// </summary>
-        public IReadOnlyList<GalgoPrototype> Prototipos
+        public List<GalgoPrototype> Prototipos
         {
             get { return _prototipos; }
         }
