@@ -40,7 +40,6 @@
     <Compile Include="GalgoPrototype.cs" />
     <Compile Include="GalgoCarreraPrototype.cs" />
     <Compile Include="CatalogoGalgos.cs" />
-    <Compile Include="Carrera.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="AnalisisFinal.cs" />
   </ItemGroup>

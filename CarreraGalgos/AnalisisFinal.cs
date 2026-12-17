@@ -8,9 +8,10 @@ ANÁLISIS
                                                las propiedades y el método abstracto Clonar())
     FiatPrototype  -> GalgoCarreraPrototype   (implementa Clonar() con
                                                (GalgoCarreraPrototype)this.MemberwiseClone())
-    Cliente        -> Carrera / Program
+    Cliente        -> Program                 (el cliente del patrón es Program, como en el
+                                               ejemplo de la cátedra)
 - CatalogoGalgos funciona como registro de prototipos: tiene los 20 galgos del enunciado
-  ya cargados. Carrera.PrepararParticipantes() mezcla el catálogo, toma los primeros 10
+  ya cargados. Program.PrepararParticipantes() mezcla el catálogo, toma los primeros 10
   y llama a Clonar() sobre cada uno: un clon por galgo, sin repetidos.
 - Diferencia con el ejemplo: en el ejemplo el prototipo está vacío y
   al clon se le cargan modelo y color después de clonar. Acá el clon debe CONSERVAR nombre,
@@ -21,13 +22,16 @@ ANÁLISIS
   o string, que es inmutable. Por eso cada clon tiene su propia copia de _metrosRecorridos,
   _tiempo, _prioridad y _posicionLlegada: cuando un galgo avanza, cambia solo su objeto,
   no el prototipo ni los otros clones.
+- Con una clonación profunda el resultado sería el mismo: todos los campos son tipos valor o
+  string (inmutable), así que no hay objetos compartidos que copiar. Solo cambiaría si el
+  galgo tuviera un objeto modificable, como una List.
 - El clon arranca con 0 metros porque los prototipos del catálogo nunca corren: su estado
   de carrera queda siempre en cero y eso es lo que se copia.
 - Si hubiera un campo por referencia (por ejemplo una List<int> con los parciales, o el
   propio Thread), la copia superficial copiaría solo la referencia: prototipo y clones
   apuntarían al MISMO objeto y un galgo modificaría los datos de otro. En ese caso habría
   que hacer copia profunda (crear una lista nueva dentro de Clonar()).
-- Por eso el Thread no está dentro del prototipo: se crea en Carrera después de clonar,
+- Por eso el Thread no está dentro del prototipo: se crea en Program después de clonar,
   uno por clon. Además un Thread no se puede clonar ni volver a iniciar.
 
 2) COORDINACIÓN DE LA LARGADA, DEL PROGRESO EN CONSOLA Y DE LAS LLEGADAS
@@ -47,7 +51,7 @@ ANÁLISIS
   terminaron en el mismo paso de 100 ms y el orden lo da quién ejecutó primero
   Interlocked.Increment.
 - Consola: los hilos de los galgos NO escriben en pantalla (si lo hicieran, se mezclarían
-  las posiciones del cursor). Solo actualizan su estado (campos volatile). El hilo principal
+  las posiciones del cursor). Solo actualizan su estado. El hilo principal
   redibuja las 10 líneas cada 100 ms con SetCursorPosition, sobrescribiendo sin Clear() para
   que no parpadee. Cuando un galgo tiene posición de llegada, se muestra al final de su barra
   y queda visible mientras los demás siguen.

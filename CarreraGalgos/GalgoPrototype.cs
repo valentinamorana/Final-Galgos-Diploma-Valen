@@ -11,11 +11,10 @@ namespace CarreraGalgos
         protected int _ranking;
 
         // Estado de la carrera, cada clon tiene el suyo
-        // volatile porque los escribe el hilo del galgo y los lee el hilo principal
-        protected volatile int _metrosRecorridos;
+        protected int _metrosRecorridos;
         protected ThreadPriority _prioridad;
         protected TimeSpan _tiempo;
-        protected volatile int _posicionLlegada;
+        protected int _posicionLlegada;
 
         public string Nombre { get => _nombre; set => _nombre = value; }
         public double Peso { get => _peso; set => _peso = value; }

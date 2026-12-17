@@ -14,29 +14,22 @@
       <FileName>GalgoCarreraPrototype.cs</FileName>
     </TypeIdentifier>
   </Class>
-  <Class Name="CarreraGalgos.Carrera">
-    <Position X="5.25" Y="0.75" Width="2.25" />
-    <TypeIdentifier>
-      <HashCode>gBAgAACAACAAAAAAAAIAAAIAAIAAAAAACAAAAAUBAAE=</HashCode>
-      <FileName>Carrera.cs</FileName>
-    </TypeIdentifier>
-    <ShowAsAssociation>
-      <Field Name="_catalogo" />
-    </ShowAsAssociation>
-  </Class>
   <Class Name="CarreraGalgos.CatalogoGalgos">
-    <Position X="5.25" Y="6.25" Width="2.25" />
+    <Position X="9.25" Y="0.75" Width="2.25" />
     <TypeIdentifier>
       <HashCode>AAAgAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>CatalogoGalgos.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="CarreraGalgos.Program">
-    <Position X="8.5" Y="0.75" Width="1.75" />
+    <Position X="5.25" Y="0.75" Width="2.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAABAAAAAAAgAAAAAAAAAAAAAABAAAAAA=</HashCode>
+      <HashCode>gBAgAACAACAAABAAAAIAAgIAAIAAAAAACAAABAEBAAE=</HashCode>
       <FileName>Program.cs</FileName>
     </TypeIdentifier>
+    <ShowAsAssociation>
+      <Field Name="_catalogo" />
+    </ShowAsAssociation>
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>
