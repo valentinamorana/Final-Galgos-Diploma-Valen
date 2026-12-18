@@ -10,27 +10,37 @@ namespace MoranaValentinaFinalDiploma
     // Cliente del patrón: clona los galgos, crea un hilo por cada uno y maneja la carrera
     class Program
     {
+        // Datos fijos de la carrera
         const int DistanciaMetros = 2000;
         const int CantidadGalgos = 10;
 
+        // Señal de largada: empieza cerrada y Set() la abre para todos a la vez
         static ManualResetEvent _senalLargada = new ManualResetEvent(false);
+        // Cronómetro común, así todos los tiempos se miden desde la misma largada
         static Stopwatch _cronometro = new Stopwatch();
+        // Cuenta los galgos que llegaron y le da el puesto a cada uno
         static int _contadorLlegadas = 0;
+        // Random principal: elige los galgos, sortea las prioridades y da las semillas de los hilos
         static Random _random = new Random();
 
         static void Main(string[] args)
         {
+            // 1) Clonar 10 galgos distintos del catálogo
             List<GalgoPrototype> galgos = ClonarGalgos(new CatalogoGalgos());
+            // 2) Sortear la prioridad de cada uno antes de largar
             SortearPrioridades(galgos);
 
+            // Título y fila donde empieza la pista
             Console.Clear();
             Console.CursorVisible = false;
             Console.WriteLine("CARRERA DE GALGOS (" + DistanciaMetros + " m)");
             Console.WriteLine();
             int filaInicial = Console.CursorTop;
 
+            // 3) Largar y mostrar la carrera hasta que lleguen todos
             Largar(galgos, filaInicial);
 
+            // Deja el cursor debajo de la pista
             Console.SetCursorPosition(0, filaInicial + galgos.Count + 1);
             Console.CursorVisible = true;
 
@@ -40,6 +50,7 @@ namespace MoranaValentinaFinalDiploma
                 Console.ReadKey(true);
             }
 
+            // 4) Pausa: se repite hasta que escriba S o F
             string opcion = "";
             while (opcion != "S" && opcion != "F")
             {
@@ -52,6 +63,7 @@ namespace MoranaValentinaFinalDiploma
                 return;
             }
 
+            // 5) Tabla final con los resultados
             MostrarResultados(galgos);
 
             Console.WriteLine();
@@ -65,6 +77,7 @@ namespace MoranaValentinaFinalDiploma
             List<GalgoPrototype> elegidos = catalogo.Prototipos.OrderBy(g => _random.Next()).Take(CantidadGalgos).ToList();
             List<GalgoPrototype> galgos = new List<GalgoPrototype>();
 
+            // Clonar() copia nombre, peso y ranking, y el prototipo queda igual
             foreach (GalgoPrototype prototipo in elegidos)
             {
                 galgos.Add(prototipo.Clonar());
@@ -73,6 +86,7 @@ namespace MoranaValentinaFinalDiploma
             return galgos;
         }
 
+        // Le asigna a cada galgo una de las 5 prioridades al azar (se pueden repetir)
         static void SortearPrioridades(List<GalgoPrototype> galgos)
         {
             ThreadPriority[] prioridades =
@@ -102,6 +116,7 @@ namespace MoranaValentinaFinalDiploma
                 // Cada hilo tiene su propio Random para que no avancen todos igual
                 Random randomHilo = new Random(_random.Next());
                 Thread hilo = new Thread(() => CorrerGalgo(galgo, randomHilo));
+                // La prioridad sorteada se aplica al hilo
                 hilo.Priority = galgo.Prioridad;
                 hilos.Add(hilo);
             }
@@ -112,20 +127,24 @@ namespace MoranaValentinaFinalDiploma
                 hilo.Start();
             }
 
+            // Arranca el cronómetro y abre la señal: salen todos juntos
             _cronometro.Start();
             _senalLargada.Set();
 
+            // Solo el hilo principal escribe en la consola, cada 100 ms
             while (_contadorLlegadas < CantidadGalgos)
             {
                 DibujarCarrera(galgos, filaInicial);
                 Thread.Sleep(100);
             }
 
+            // Join espera a que todos los hilos terminen de guardar su tiempo y su puesto
             foreach (Thread hilo in hilos)
             {
                 hilo.Join();
             }
 
+            // Último dibujo, con todos los puestos
             DibujarCarrera(galgos, filaInicial);
         }
 
@@ -134,12 +153,14 @@ namespace MoranaValentinaFinalDiploma
         {
             _senalLargada.WaitOne();
 
+            // Cada 100 ms avanza entre 10 y 30 metros al azar
             while (galgo.MetrosRecorridos < DistanciaMetros)
             {
                 Thread.Sleep(100);
                 galgo.Avanzar(random.Next(10, 31), DistanciaMetros);
             }
 
+            // Llegó: guarda el tiempo desde la largada
             galgo.Tiempo = _cronometro.Elapsed;
 
             // Interlocked para que dos galgos que llegan juntos no tengan el mismo número
@@ -154,10 +175,12 @@ namespace MoranaValentinaFinalDiploma
                 GalgoPrototype galgo = galgos[i];
                 int puesto = galgo.PosicionLlegada;
                 int metros = galgo.MetrosRecorridos;
+                // La barra tiene 20 lugares, uno cada 100 m
                 int lleno = metros * 20 / DistanciaMetros;
                 string barra = new string('#', lleno) + new string('-', 20 - lleno);
 
                 string linea = "[" + barra + "] " + metros + " m - " + galgo.Nombre + " (" + galgo.Ranking + ")";
+                // Si ya llegó, muestra el puesto en vez de los metros
                 if (puesto > 0)
                 {
                     linea = "[" + barra + "] -> " + puesto + "º - " + galgo.Nombre + " (" + galgo.Ranking + ")";
@@ -169,15 +192,17 @@ namespace MoranaValentinaFinalDiploma
             }
         }
 
+        // Tabla final: los 6 datos de la consigna, ordenados por puesto
         static void MostrarResultados(List<GalgoPrototype> galgos)
         {
             Console.WriteLine();
-            Console.WriteLine("RESULTADOS (ordenados por posición de llegada)");
+            Console.WriteLine("Ver resultados (ordenados por posición de llegada)");
             Console.WriteLine("----------------------------------------------");
 
             foreach (GalgoPrototype galgo in galgos.OrderBy(g => g.PosicionLlegada))
             {
                 double segundos = galgo.Tiempo.TotalSeconds;
+                // Velocidad promedio = distancia / tiempo
                 double velocidad = DistanciaMetros / segundos;
 
                 Console.WriteLine(galgo.PosicionLlegada + "º " + galgo.Nombre + " | Ranking inicial: " + galgo.Ranking

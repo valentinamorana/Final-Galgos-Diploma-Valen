@@ -5,10 +5,12 @@ namespace MoranaValentinaFinalDiploma
     // Catálogo con los 20 galgos del enunciado, que se usan como prototipos para clonar
     public class CatalogoGalgos
     {
+        // Los prototipos nunca corren, solo se usan para clonar
         private List<GalgoPrototype> _prototipos;
 
         public CatalogoGalgos()
         {
+            // Los 20 galgos de la consigna con su ranking, nombre y peso
             _prototipos = new List<GalgoPrototype>
             {
                 new GalgoCarreraPrototype { Ranking = 1, Nombre = "Relámpago", Peso = 31.8 },
@@ -34,6 +36,7 @@ namespace MoranaValentinaFinalDiploma
             };
         }
 
+        // Program lo usa para elegir y clonar los galgos
         public List<GalgoPrototype> Prototipos
         {
             get { return _prototipos; }
