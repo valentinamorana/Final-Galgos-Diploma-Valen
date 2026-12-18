@@ -172,9 +172,8 @@ namespace MoranaValentinaFinalDiploma
         static void MostrarResultados(List<GalgoPrototype> galgos)
         {
             Console.WriteLine();
-            string titulo = "RESULTADOS (ordenados por posición de llegada)";
-            Console.WriteLine(titulo);
-            Console.WriteLine(new string('-', titulo.Length));
+            Console.WriteLine("RESULTADOS (ordenados por posición de llegada)");
+            Console.WriteLine("----------------------------------------------");
 
             foreach (GalgoPrototype galgo in galgos.OrderBy(g => g.PosicionLlegada))
             {
